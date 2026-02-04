@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Misión Spidey: Denise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Pacifico&family=Bungee&family=Dancing+Script:wght@700&display=swap');
+
+        :root {
+            --spidey-red: #E61E2A;
+            --spidey-blue: #004A99;
+            --kitty-pink: #FFB7C5;
+            --kitty-dark-pink: #FF85A1;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #020210;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Juego Inicial: Corazón de Denise --- */
+        #heart-game-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgb(2, 2, 16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.4s ease, opacity 0.8s ease-out;
+            cursor: pointer;
+        }
+
+        .game-title {
+            color: #666;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.6rem;
+            line-height: 1.1;
+            text-align: center;
+            padding: 0 25px;
+            position: absolute;
+            top: 10%;
+            transition: color 0.5s ease;
+            z-index: 1020;
+            pointer-events: none;
+        }
+
+        .pump-heart-svg {
+            width: 100px;
+            height: 100px;
+            fill: #333;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 0 15px rgba(0,0,0,0.5));
+            z-index: 1005;
+            touch-action: manipulation;
+        }
+
+        .bg-game-heart {
+            position: absolute;
+            color: rgba(255, 77, 109, 0.8);
+            pointer-events: none;
+            z-index: 1001;
+            animation: float-up-burst 2.5s ease-out forwards;
+        }
+
+        @keyframes float-up-burst {
+            0% { transform: translate(0, 0) scale(0); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+        }
+
+        .explode-effect {
+            animation: explode-anim 0.7s forwards cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes explode-anim {
+            0% { transform: scale(1); opacity: 1; }
+            40% { transform: scale(15); opacity: 0.5; filter: blur(4px); }
+            100% { transform: scale(0); opacity: 0; filter: blur(40px); }
+        }
+
+        /* --- Escena Principal --- */
+        #main-scene {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #020210 0%, #1a0a20 100%);
+            transition: background 8s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .moon {
+            position: fixed;
+            top: 5%;
+            right: 5%;
+            width: 100px;
+            height: 100px;
+            background: #fdfcf0;
+            border-radius: 50%;
+            z-index: 10;
+            cursor: pointer;
+            box-shadow: 0 0 40px rgba(253, 252, 240, 0.3), inset -10px -10px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .love-heart-overlay {
+            position: absolute;
+            font-size: 5rem;
+            color: #ff0000;
+            opacity: 0;
+            transform: scale(0);
+            pointer-events: none;
+            z-index: 100;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .love-heart-overlay.show { opacity: 1; transform: scale(1); }
+        .love-text {
+            position: absolute;
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            margin-top: -5px;
+        }
+
+        .city-background {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: opacity 3s ease;
+        }
+
+        .building {
+            position: relative;
+            background: linear-gradient(to top, #000 0%, #0a0a1a 100%);
+            margin-right: 2px;
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+            padding: 10px 4px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .window { width: 5px; height: 7px; background: #0a0a15; border-radius: 1px; }
+        .window.on { background: #f7d117; opacity: 0.8; }
+        .window.heart-light { background: #ff4d6d; box-shadow: 0 0 8px #ff4d6d; }
+
+        /* --- Balanceo Spidey --- */
+        .swing-wrapper {
+            position: absolute;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: swing-to-center 3s forwards;
+            transform-origin: top center;
+            z-index: 50;
+            transition: opacity 0.8s ease;
+        }
+
+        @keyframes swing-to-center {
+            0% { transform: rotate(15deg); top: -800px; }
+            100% { transform: rotate(0deg); top: 18%; }
+        }
+
+        .idle-swing {
+            animation: idle-gentle 4s ease-in-out infinite alternate;
+            transform-origin: top center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes idle-gentle { 0% { transform: rotate(-2.5deg); } 100% { transform: rotate(2.5deg); } }
+
+        /* --- Ajuste de la Telaraña --- */
+        .web-line {
+            width: 4px; /* Un poco más gruesa */
+            height: 1200px;
+            background: #ffffff; /* Blanco sólido */
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 255, 255, 0.4); /* Resplandor blanco */
+            position: absolute; 
+            top: -1150px; 
+            left: 20px; 
+            z-index: -1;
+        }
+
+        /* --- CARTA --- */
+        .letter {
+            position: fixed;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 92vw; max-width: 480px; max-height: 85vh;
+            background: #fff0f3; border: 5px solid var(--kitty-pink);
+            padding: 30px 25px; box-sizing: border-box;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 500; border-radius: 25px;
+            display: flex; flex-direction: column; justify-content: flex-start;
+            align-items: center; text-align: center; overflow-y: auto;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+        }
+
+        .envelope-wrapper.open .letter { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: all; }
+        .envelope-wrapper.open .envelope-label { opacity: 0; pointer-events: none; }
+        .envelope-wrapper.open .flap { transform: rotateX(160deg); z-index: 0; }
+
+        .letter-title {
+            font-family: 'Dancing Script', cursive;
+            color: #ff1d58; font-size: 1.8rem;
+            margin-bottom: 15px; border-bottom: 2px dashed var(--kitty-pink);
+            padding-bottom: 10px; width: 100%;
+        }
+
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            color: #4a1d24; font-size: 1.45rem; line-height: 1.35;
+            margin-bottom: 30px; text-align: left; font-weight: 700; width: 100%;
+        }
+
+        .cursor { display: inline-block; width: 3px; height: 1.2em; background-color: #ff1d58; margin-left: 2px; animation: blink 0.7s infinite; vertical-align: middle; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        #close-letter-btn {
+            background: white; color: #ff1d58; padding: 12px 40px; border-radius: 30px;
+            font-family: 'Pacifico', cursive; font-size: 1.5rem; border: 3px solid var(--kitty-pink);
+            box-shadow: 0 8px 20px rgba(255, 133, 161, 0.3); cursor: pointer;
+            transition: all 0.3s ease; outline: none; margin-top: 10px; display: inline-block;
+        }
+
+        #close-letter-btn:hover { transform: scale(1.05) translateY(-3px); background: #fff0f3; }
+
+        /* --- ESCENA ENCUENTRO --- */
+        #meeting-scene {
+            position: fixed; inset: 0; z-index: 1500; display: none; pointer-events: none;
+        }
+
+        #meeting-scene.active { display: block; pointer-events: all; }
+
+        .face-container {
+            position: absolute;
+            bottom: 60px;
+            width: 140px;
+            height: 120px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+        }
+
+        #kitty-face { left: 5%; cursor: grab; z-index: 1510; transition: transform 0.1s ease; }
+        #spidey-face { left: 50%; transform: translateX(-50%); z-index: 1509; }
+
+        .drag-arrow {
+            position: absolute; bottom: 220px; left: 20%;
+            color: white; font-family: 'Dancing Script', cursive; font-size: 1.6rem;
+            animation: arrow-glow 1.5s infinite alternate;
+            display: flex; flex-direction: column; align-items: center;
+            pointer-events: none; text-shadow: 0 0 10px var(--kitty-dark-pink);
+        }
+
+        @keyframes arrow-glow {
+            from { opacity: 0.5; transform: translateX(0); }
+            to { opacity: 1; transform: translateX(50px); }
+        }
+
+        .drag-arrow-svg { width: 80px; height: 30px; fill: white; filter: drop-shadow(0 0 5px var(--kitty-pink)); }
+
+        .burst-heart {
+            position: absolute; color: #ff1d58; font-size: 2rem; pointer-events: none;
+            z-index: 1600; animation: heart-burst 2s ease-out forwards;
+        }
+
+        @keyframes heart-burst {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--tr)); opacity: 0; }
+        }
+
+        /* --- GRAN PREGUNTA FINAL --- */
+        #final-question-container {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #final-question-container.active { display: flex; pointer-events: all; }
+
+        .sky-writing {
+            font-family: 'Dancing Script', cursive;
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px var(--kitty-pink);
+            padding: 0 20px;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 2s ease;
+        }
+
+        .sky-writing.visible { opacity: 1; transform: translateY(0); }
+
+        .feminine-buttons {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn-fem {
+            padding: 15px 45px;
+            border-radius: 40px;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.8rem;
+            border: 4px solid white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            outline: none;
+        }
+
+        #yes-final-btn {
+            background: var(--kitty-dark-pink);
+            color: white;
+            z-index: 2002;
+        }
+
+        #no-final-btn {
+            background: #eee;
+            color: #888;
+            font-size: 1.2rem;
+            padding: 10px 30px;
+            z-index: 2001;
+        }
+
+        /* --- PANTALLA DE ÉXITO --- */
+        #success-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: #fff0f3;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-title {
+            font-family: 'Dancing Script', cursive;
+            color: #ff1d58;
+            font-size: 2.8rem;
+            line-height: 1.2;
+            z-index: 3002;
+            padding: 0 30px;
+            font-weight: 900;
+        }
+
+        canvas#fireworks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3001;
+        }
+
+        .envelope-wrapper { position: relative; cursor: pointer; margin-top: -80px; perspective: 1500px; }
+        .envelope {
+            position: relative; width: 340px; height: 210px;
+            background: var(--kitty-pink); border: 5px solid white; outline: 2px solid var(--kitty-dark-pink);
+            border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); z-index: 2;
+            background-image: radial-gradient(white 1.5px, transparent 1.5px); background-size: 18px 18px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .envelope-label {
+            position: absolute; bottom: 30px; background: white; padding: 10px 20px; border-radius: 12px;
+            z-index: 10; width: 80%; border: 2.5px solid var(--kitty-dark-pink);
+        }
+        .envelope-text { font-family: 'Pacifico', cursive; color: #ff1d58; font-size: 1.5rem; text-align: center; }
+        .flap {
+            position: absolute; top: 0; left: 0; width: 100%; height: 42px; 
+            background: var(--kitty-pink); border: 4px solid white; border-bottom: 4px solid var(--kitty-dark-pink); 
+            border-radius: 12px; transform-origin: top; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 11; display: flex; align-items: center; justify-content: center;
+        }
+        .flap-text {
+            font-family: 'Outfit', sans-serif; font-weight: 900; color: white; font-size: 1rem;
+            text-transform: uppercase; letter-spacing: 2px; text-shadow: 1px 1px 0px var(--kitty-dark-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Juego Inicial -->
+    <div id="heart-game-container">
+        <h1 class="game-title" id="game-text">Mi Hermosa Denise tienes el poder de darle color a mi vida cada ves que tocas mi corazon</h1>
+        <svg id="pumping-heart" class="pump-heart-svg" viewBox="0 0 32 32">
+            <path d="M16 28.5L14.1 26.8C7.15 20.65 2.5 16.5 2.5 11.5C2.5 7.4 5.75 4.15 9.75 4.15C12.15 4.15 14.35 5.3 15.85 7.1C17.35 5.3 19.55 4.15 21.95 4.15C25.95 4.15 29.15 7.4 29.15 11.5C29.15 16.5 24.5 20.65 17.55 26.85L16 28.5Z"/>
+        </svg>
+    </div>
+
+    <!-- Escena Principal -->
+    <div id="main-scene">
+        <div id="stars-container"></div>
+        <div class="moon" id="moon"><div id="love-heart-box" class="love-heart-overlay">❤️ <span class="love-text">LOVE</span></div></div>
+        <div class="city-background" id="city"></div>
+
+        <div class="swing-wrapper" id="swing-box">
+            <div class="idle-swing">
+                <div class="web-line"></div> <!-- Telaraña blanca brillante -->
+                <div class="spidey-container">
+                    <svg class="w-60 h-72 drop-shadow-2xl" viewBox="0 0 100 130">
+                        <path d="M35 60 Q50 55 65 60 L65 95 Q50 100 35 95 Z" fill="var(--spidey-red)" stroke="black" stroke-width="1.5"/>
+                        <path d="M35 70 L35 90 M65 70 L65 90" stroke="var(--spidey-blue)" stroke-width="8"/>
+                        <circle cx="50" cy="78" r="3" fill="black"/>
+                        <path d="M38 95 L32 115" stroke="var(--spidey-blue)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M62 95 L68 115" stroke="var(--spidey-blue)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M32 115 L25 115" stroke="var(--spidey-red)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M68 115 L75 115" stroke="var(--spidey-red)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M30 35 Q30 5 50 5 Q70 5 70 35 Q70 58 50 58 Q30 58 30 35" fill="var(--spidey-red)" stroke="black" stroke-width="2"/>
+                        <path d="M35 32 Q42 22 50 35 Q42 48 35 32" fill="white" stroke="black" stroke-width="3"/>
+                        <path d="M65 32 Q58 22 50 35 Q58 48 65 32" fill="white" stroke="black" stroke-width="3"/>
+                        <path d="M32 65 L12 15" stroke="var(--spidey-red)" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M68 70 L85 100" stroke="var(--spidey-red)" stroke-width="10" stroke-linecap="round"/>
+                        <circle cx="85" cy="100" r="7" fill="var(--spidey-red)"/>
+                    </svg>
+                    <div class="envelope-wrapper" id="envelope">
+                        <div class="flap"><div class="flap-text">ABRE LA CARTA</div></div>
+                        <div class="envelope"><div class="envelope-label"><div class="envelope-text">Para Mi Hermosa Denise</div></div></div>
+                        <div class="letter" id="the-letter">
+                            <div class="letter-title">Para la mujer mas linda de este mundo...</div>
+                            <div class="letter-content" id="typing-container"></div>
+                            <button id="close-letter-btn" class="hidden">Cerrar carta</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="meeting-scene">
+            <div class="drag-arrow" id="drag-hint">
+                <span>Únelos...</span>
+                <svg class="drag-arrow-svg" viewBox="0 0 100 50">
+                    <path d="M10 25 L90 25 M70 10 L90 25 L70 40" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            
+            <div id="kitty-face" class="face-container">
+                <svg viewBox="0 0 100 85">
+                    <ellipse cx="50" cy="45" rx="48" ry="38" fill="white" stroke="#000" stroke-width="2.5"/>
+                    <path d="M15 22 Q8 5 25 12" stroke="#000" stroke-width="2.5" fill="white"/>
+                    <path d="M85 22 Q92 5 75 12" stroke="#000" stroke-width="2.5" fill="white"/>
+                    <circle cx="32" cy="48" r="3.5" fill="black"/>
+                    <circle cx="68" cy="48" r="3.5" fill="black"/>
+                    <ellipse cx="50" cy="55" rx="5" ry="3.5" fill="#FFD700" stroke="black" stroke-width="1"/>
+                    <path d="M22 45 L5 40 M22 52 L5 52 M22 59 L5 64" stroke="black" stroke-width="2"/>
+                    <path d="M78 45 L95 40 M78 52 L95 52 M78 59 L95 64" stroke="black" stroke-width="2"/>
+                    <path d="M75 25 C65 15 65 45 75 35 C85 45 85 15 75 25" fill="#E61E2A" stroke="#000" stroke-width="2"/>
+                    <circle cx="75" cy="30" r="5" fill="#E61E2A" stroke="#000" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <div id="spidey-face" class="face-container">
+                <svg viewBox="0 0 100 85">
+                    <ellipse cx="50" cy="45" rx="42" ry="42" fill="var(--spidey-red)" stroke="#000" stroke-width="2.5"/>
+                    <path d="M50 3 L50 87 M8 45 L92 45 M15 15 L85 75 M15 75 L85 15" stroke="rgba(0,0,0,0.3)" stroke-width="1" fill="none"/>
+                    <path d="M35 40 Q45 25 55 45 Q45 65 35 40" fill="white" stroke="black" stroke-width="3" transform="translate(-10, 0)"/>
+                    <path d="M65 40 Q55 25 45 45 Q55 65 65 40" fill="white" stroke="black" stroke-width="3" transform="translate(10, 0)"/>
+                </svg>
+            </div>
+        </div>
+
+        <div id="final-question-container">
+            <h2 class="sky-writing" id="sky-msg">Mi Denise preciosa quieres ser mi san valentin ?</h2>
+            <div class="feminine-buttons" id="final-btns" style="opacity: 0; transition: opacity 1s;">
+                <button id="yes-final-btn" class="btn-fem">si</button>
+                <button id="no-final-btn" class="btn-fem">no</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla Final de Éxito -->
+    <div id="success-screen">
+        <canvas id="fireworks"></canvas>
+        <h1 class="success-title" id="success-msg">Sabia que dirias que si mi flaca ricota, ponte bien linda el 14 de febrero</h1>
+    </div>
+
+    <script>
+        const messageText = "Quiero decirte que me encanta esa seguridad que transmites y ese carácter fuerte que tienes ante todo el mundo. Pero lo que más valoro es que conmigo te permitas ser diferente. Me encanta cuando dejas de lado esa fuerza para ser simplemente tú: mi niña consentida, un poquito muuuuuucho caprichosa y tan dulce que me desarmas.\n\nTienes una luz especial, desde tu mirada hasta esa forma tan unica de sonreír que me alegra cualquier día. Eres mi princesa de disney de la vida real, tan preciosa tan risueña tan fuerte y delicada ... tan tu... y tan dormilona y con antojos de embarazada todo el tiempo jajaja.\n\nMe encanta la confianza que me das al mostrarme tu lado más tierno y auténtico.";
+
+        const heartGame = document.getElementById('heart-game-container');
+        const heartSvg = document.getElementById('pumping-heart');
+        const gameText = document.getElementById('game-text');
+        const mainScene = document.getElementById('main-scene');
+        const meetingScene = document.getElementById('meeting-scene');
+        const swingBox = document.getElementById('swing-box');
+        const kittyFace = document.getElementById('kitty-face');
+        const spideyFace = document.getElementById('spidey-face');
+        const dragHint = document.getElementById('drag-hint');
+
+        let clicks = 0, totalNeeded = 12, scale = 1;
+
+        const handlePump = () => {
+            if(clicks >= totalNeeded) return;
+            clicks++; scale += 0.5;
+            heartSvg.style.transform = `scale(${scale})`;
+            const progress = clicks / totalNeeded;
+            const r = Math.floor(51 + (progress * 204)), g = Math.floor(51 - (progress * 20)), b = Math.floor(51 - (progress * 20));
+            const color = `rgb(${r}, ${g}, ${b})`;
+            heartSvg.style.fill = color; gameText.style.color = color;
+            const bgR = Math.floor(2 + (progress * 253)), bgG = Math.floor(2 + (progress * 238)), bgB = Math.floor(16 + (progress * 227));
+            heartGame.style.background = `rgb(${bgR}, ${bgG}, ${bgB})`;
+            
+            for(let i=0; i<3; i++) {
+                const h = document.createElement('div');
+                h.className = 'bg-game-heart'; h.innerHTML = '❤️';
+                h.style.left = (Math.random() * 80 + 10) + 'vw';
+                h.style.top = '70vh';
+                h.style.setProperty('--tx', (Math.random() * 200 - 100) + 'px');
+                h.style.setProperty('--ty', (Math.random() * -600 - 100) + 'px');
+                heartGame.appendChild(h); 
+                setTimeout(() => h.remove(), 2500);
+            }
+
+            if (clicks >= totalNeeded) {
+                heartSvg.classList.add('explode-effect');
+                setTimeout(() => {
+                    heartGame.style.opacity = '0';
+                    setTimeout(() => { heartGame.style.display = 'none'; startMainScene(); }, 800);
+                }, 600);
+            }
+        };
+
+        heartGame.addEventListener('click', handlePump);
+        heartGame.addEventListener('touchstart', (e) => { e.preventDefault(); handlePump(); });
+
+        function startMainScene() { mainScene.style.display = 'block'; initStars(); initCity(); }
+
+        function initStars() {
+            const container = document.getElementById('stars-container');
+            for(let i=0; i<150; i++) {
+                const s = document.createElement('div'); s.className = 'star';
+                const size = Math.random() * 3; s.style.width = size + 'px'; s.style.height = size + 'px';
+                s.style.left = Math.random() * 100 + 'vw'; s.style.top = Math.random() * 90 + 'vh';
+                s.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                container.appendChild(s);
+            }
+        }
+
+        function initCity() {
+            const city = document.getElementById('city');
+            const count = Math.ceil(window.innerWidth / 45) + 5;
+            for(let i=0; i<count; i++) {
+                const b = document.createElement('div'); b.className = 'building';
+                const h = Math.random() * 300 + 150; b.style.width = (Math.random() * 30 + 50) + 'px'; b.style.height = h + 'px';
+                const winCount = Math.floor(h / 15) * 3;
+                for(let j=0; j<winCount; j++) {
+                    const w = document.createElement('div'); w.className = 'window';
+                    if(Math.random() > 0.8) w.classList.add('on');
+                    if(Math.random() > 0.98) w.classList.add('heart-light');
+                    b.appendChild(w);
+                }
+                city.appendChild(b);
+            }
+        }
+
+        let charIndex = 0;
+        function typeLetter() {
+            const container = document.getElementById('typing-container');
+            if (charIndex < messageText.length) {
+                const char = messageText.charAt(charIndex);
+                const cursor = container.querySelector('.cursor');
+                if (char === '\n') cursor.before(document.createElement('br'));
+                else cursor.before(char);
+                charIndex++;
+                setTimeout(typeLetter, char === ',' || char === '.' ? 450 : 45);
+            } else {
+                document.getElementById('close-letter-btn').classList.remove('hidden');
+                container.querySelector('.cursor').remove();
+            }
+        }
+
+        const envelope = document.getElementById('envelope');
+        envelope.addEventListener('click', () => { if (!envelope.classList.contains('open')) { envelope.classList.add('open'); setTimeout(() => {
+            const container = document.getElementById('typing-container');
+            container.innerHTML = '<span class="cursor"></span>';
+            typeLetter();
+        }, 1000); } });
+
+        document.getElementById('close-letter-btn').addEventListener('click', (e) => { 
+            e.stopPropagation(); 
+            swingBox.style.opacity = '0';
+            document.getElementById('the-letter').style.opacity = '0';
+            setTimeout(() => { swingBox.style.display = 'none'; meetingScene.classList.add('active'); }, 600);
+        });
+
+        let isDragging = false, startX = 0;
+
+        const onDragMove = (e) => {
+            if (!isDragging) return;
+            const currentX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            let delta = currentX - startX;
+            if (delta < 0) delta = 0;
+            kittyFace.style.transform = `translateX(${delta}px)`;
+            const kittyRect = kittyFace.getBoundingClientRect();
+            const spideyRect = spideyFace.getBoundingClientRect();
+            if (spideyRect.left - kittyRect.right < 5) {
+                isDragging = false;
+                completeMeeting();
+            }
+        };
+
+        kittyFace.addEventListener('mousedown', (e) => { isDragging = true; startX = e.clientX; dragHint.style.opacity = '0'; });
+        window.addEventListener('mousemove', onDragMove);
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        kittyFace.addEventListener('touchstart', (e) => { e.preventDefault(); isDragging = true; startX = e.touches[0].clientX; dragHint.style.opacity = '0'; });
+        window.addEventListener('touchmove', onDragMove);
+        window.addEventListener('touchend', () => { isDragging = false; });
+
+        function completeMeeting() {
+            kittyFace.style.transition = 'all 0.8s ease';
+            spideyFace.style.transition = 'all 0.8s ease';
+            const center = window.innerWidth / 2;
+            kittyFace.style.left = (center - 130) + 'px';
+            kittyFace.style.transform = 'translateX(0)';
+            spideyFace.style.left = (center + 10) + 'px';
+            spideyFace.style.transform = 'translateX(0)';
+            
+            mainScene.style.background = 'radial-gradient(circle, #ffe5ec 0%, #ff85a1 100%)';
+            document.getElementById('city').style.opacity = '0.2';
+            
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'burst-heart'; h.innerHTML = '❤️';
+                h.style.left = (center - 20) + 'px'; h.style.top = (window.innerHeight - 100) + 'px';
+                h.style.setProperty('--tx', (Math.random() * 300 - 150) + 'px');
+                h.style.setProperty('--ty', (Math.random() * -300 - 50) + 'px');
+                h.style.setProperty('--tr', (Math.random() * 360) + 'deg');
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 2000);
+            }, 200);
+
+            setTimeout(() => {
+                document.getElementById('final-question-container').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('sky-msg').classList.add('visible');
+                    setTimeout(() => { document.getElementById('final-btns').style.opacity = '1'; }, 2500);
+                }, 500);
+            }, 2000);
+        }
+
+        const noBtn = document.getElementById('no-final-btn');
+        const moveNo = () => {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 40) + 20;
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 40) + 20;
+            noBtn.style.position = 'fixed'; noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px';
+            noBtn.innerText = ["¿Segura?", "¡Nop!", "Intenta de nuevo", "Frío"][Math.floor(Math.random()*4)];
+        };
+        noBtn.addEventListener('mouseover', moveNo);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNo(); });
+
+        document.getElementById('yes-final-btn').addEventListener('click', () => {
+            document.getElementById('success-screen').style.display = 'flex';
+            startFireworks();
+        });
+
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            let particles = [];
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height / 2;
+                const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                for(let i=0; i<35; i++) {
+                    particles.push({ x: x, y: y, vx: Math.random() * 8 - 4, vy: Math.random() * 8 - 4, alpha: 1, color: color });
+                }
+            }
+            setInterval(createFirework, 450);
+            function update() {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.008;
+                    ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+                    if(p.alpha <= 0) particles.splice(i, 1);
+                });
+                requestAnimationFrame(update);
+            }
+            update();
+        }
+
+        document.getElementById('moon').addEventListener('click', () => {
+            const overlay = document.getElementById('love-heart-box'); overlay.classList.add('show');
+            setTimeout(() => overlay.classList.remove('show'), 2000);
+        });
+    </script>
+</body>
+</html>
